@@ -30,7 +30,7 @@ func (d *auditDao) ListAuditLogs(resource string, page, pageSize int) ([]models.
 	if resource != "" {
 		query = query.Where("resource = ?", resource)
 	}
-	
+
 	err := query.Count(&total).Error
 	if err != nil {
 		return nil, 0, err
@@ -38,5 +38,8 @@ func (d *auditDao) ListAuditLogs(resource string, page, pageSize int) ([]models.
 
 	offset := (page - 1) * pageSize
 	err = query.Preload("User").Order("created_at desc").Offset(offset).Limit(pageSize).Find(&logs).Error
+	if err == nil {
+		DescribeOrganizationLogs(d.db, logs)
+	}
 	return logs, total, err
 }

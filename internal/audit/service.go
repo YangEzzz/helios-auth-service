@@ -34,10 +34,13 @@ func (s *service) ListAuditLogs(ctx context.Context, resource string, page, page
 
 	for i := range logs {
 		logs[i].ActionName = constant.GetActionName(logs[i].Action)
-		logs[i].ResourceName = constant.GetResourceName(logs[i].Resource)
-		logs[i].DetailsName = constant.GetDetailName(logs[i].Action, logs[i].Details)
+		if logs[i].ResourceName == "" {
+			logs[i].ResourceName = constant.GetResourceName(logs[i].Resource)
+		}
+		if logs[i].DetailsName == "" {
+			logs[i].DetailsName = constant.GetDetailName(logs[i].Action, logs[i].Details)
+		}
 	}
 
 	return logs, total, nil
 }
-

@@ -3,6 +3,7 @@ package dashboard
 import (
 	"time"
 
+	"helios-auth-service/internal/audit"
 	"helios-auth-service/internal/constant"
 	"helios-auth-service/internal/models"
 
@@ -93,6 +94,9 @@ func (d *dao) CountAuditLogsCreatedAfter(start time.Time) (int64, error) {
 func (d *dao) ListRecentAuditLogs(limit int) ([]models.AuditLog, error) {
 	var logs []models.AuditLog
 	err := d.db.Preload("User").Order("created_at desc").Limit(limit).Find(&logs).Error
+	if err == nil {
+		audit.DescribeOrganizationLogs(d.db, logs)
+	}
 	return logs, err
 }
 
@@ -103,6 +107,9 @@ func (d *dao) ListRecentAuditLogsForUser(userID uuid.UUID, limit int) ([]models.
 		Order("created_at desc").
 		Limit(limit).
 		Find(&logs).Error
+	if err == nil {
+		audit.DescribeOrganizationLogs(d.db, logs)
+	}
 	return logs, err
 }
 
